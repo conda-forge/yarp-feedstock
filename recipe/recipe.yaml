@@ -23,7 +23,7 @@ source:
       - skip_yarp_generate_device_param_parser_tests.patch
 
 build:
-  number: 7
+  number: 8
 
 outputs:
   - package:
@@ -141,6 +141,8 @@ outputs:
       - python:
           imports:
             - yarp
+      - script:
+          - python -c "import yarp; assert hasattr(yarp, 'IFrameTransform'), 'IFrameTransform is missing from the yarp Python bindings'; assert hasattr(yarp.PolyDriver, 'viewIFrameTransform'), 'PolyDriver.viewIFrameTransform is missing from the yarp Python bindings'"
 
   - package:
       name: yarp-rerun
