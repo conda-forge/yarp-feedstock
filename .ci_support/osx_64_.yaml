@@ -30,7 +30,7 @@ libopencv:
 libpng:
 - '1.6'
 librerun_sdk:
-- 0.44.0
+- 0.45.0
 macos_machine:
 - x86_64-apple-darwin13.4.0
 openssl:

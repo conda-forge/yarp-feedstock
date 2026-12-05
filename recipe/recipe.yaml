@@ -24,7 +24,7 @@ source:
       - 3424.patch
 
 build:
-  number: 1
+  number: 2
 
 outputs:
   - package:
