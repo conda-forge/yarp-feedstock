@@ -1,0 +1,23 @@
+--- a/src/commands/yarpRerun/yarpRerun.cpp
++++ b/src/commands/yarpRerun/yarpRerun.cpp
+@@ -158,9 +158,9 @@
+         yarp::os::Stamp envelope;
+         bool env_ok = m_port.getEnvelope(envelope);
+         if (env_ok)
+-            {m_rec->set_time_seconds("time", envelope.getTime());}
++            {m_rec->set_time_timestamp_secs_since_epoch("time", envelope.getTime());}
+         else
+-            {m_rec->set_time_seconds("time", yarp::os::Time::now());}
++            {m_rec->set_time_timestamp_secs_since_epoch("time", yarp::os::Time::now());}
+ 
+         if (m_datatype == "SensorStreamingData")
+         {
+@@ -213,7 +213,7 @@
+         m_rec->log("camera", rerun::Image(
+             img.getRawImage(),
+             rerun::WidthHeight(img.width(), img.height()),
+-            rerun::datatypes::ColorModel::RGB
++            rerun::ColorModel::RGB
+         ));
+         return true;
+     }
