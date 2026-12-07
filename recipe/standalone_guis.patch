@@ -1,0 +1,160 @@
+Permit to build src/guis as a standalone CMake project
+
+Similar to what is done for the bindings and for yarpRerun, this permits
+to build the YARP GUIs as a separate package against an installed YARP,
+to avoid the need to add the Qt dependency to the main YARP package.
+
+diff --git a/src/guis/CMakeLists.txt b/src/guis/CMakeLists.txt
+index de27068..6a5b2fe 100644
+--- a/src/guis/CMakeLists.txt
++++ b/src/guis/CMakeLists.txt
+@@ -1,6 +1,149 @@
+ # SPDX-FileCopyrightText: 2025 Istituto Italiano di Tecnologia (IIT)
+ # SPDX-License-Identifier: BSD-3-Clause
+ 
++if(NOT DEFINED CMAKE_MINIMUM_REQUIRED_VERSION)
++  # Standalone build of the YARP GUIs against an installed YARP.
++  # Similar to what is done for the bindings, for packaging purposes it is
++  # convenient to be able to build the GUIs as a separate package, to avoid
++  # the need to add the Qt dependency to the main YARP package.
++  # The CMake modules and the bundled dependencies are taken from the YARP
++  # source tree that contains this folder.
++  cmake_minimum_required(VERSION 3.19)
++
++  project(yarp-guis LANGUAGES C CXX)
++
++  # cmake_dependent_option() supports full Condition Syntax
++  if(POLICY CMP0127)
++    cmake_policy(SET CMP0127 NEW)
++  endif()
++
++  set(YARP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../..")
++  list(APPEND CMAKE_MODULE_PATH "${YARP_SOURCE_DIR}/cmake")
++
++  set(YCM_REQUIRED_VERSION 0.15.1)
++  find_package(YCM ${YCM_REQUIRED_VERSION} REQUIRED)
++
++  find_package(YARP REQUIRED
++    COMPONENTS
++      conf
++      os
++      sig
++      dev
++    OPTIONAL_COMPONENTS
++      # Provides YARP::yarpidl_thrift, used by yarp_choose_idl
++      idl_tools
++      cv
++      # YARP_profiler links YARP::YARP_companion but does not find it
++      companion
++      manager
++      profiler
++      logger
++      dataplayer
++  )
++
++  include(GNUInstallDirs)
++  include(CMakeDependentOption)
++  # Defines CMAKE_INSTALL_QMLDIR and yarp_install
++  include(YarpInstallationHelpers)
++
++  # Same compilation settings used in the main YARP build
++  set(CMAKE_CXX_STANDARD 20)
++  set(CMAKE_CXX_STANDARD_REQUIRED ON)
++  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
++  option(BUILD_SHARED_LIBS "Compile shared libraries rather than linking statically" ON)
++  add_definitions(-DBUILDING_YARP)
++  if(WIN32)
++    add_definitions(-DWIN32 -D_WINDOWS)
++  endif()
++  if(MSVC)
++    add_definitions(-D_CRT_SECURE_NO_DEPRECATE)
++    add_definitions(-D_CRT_NONSTDC_NO_DEPRECATE)
++    add_definitions(-D_WINSOCK_DEPRECATED_NO_WARNINGS)
++    if(MSVC_VERSION GREATER_EQUAL 1914)
++      add_compile_options(/Zc:__cplusplus)
++    endif()
++  endif()
++
++  include(AddInstallRPATHSupport)
++  add_install_rpath_support(
++    LIB_DIRS "${CMAKE_INSTALL_FULL_LIBDIR}"
++    BIN_DIRS "${CMAKE_INSTALL_FULL_BINDIR}"
++    INSTALL_NAME_DIR "${CMAKE_INSTALL_FULL_LIBDIR}"
++    USE_LINK_PATH
++  )
++
++  # Dependencies
++  set(Qt5_REQUIRED_VERSION 5.4)
++  find_package(Qt5 ${Qt5_REQUIRED_VERSION} COMPONENTS Core Widgets Gui Quick Qml Multimedia Xml PrintSupport QUIET)
++  set(YARP_HAS_Qt5 ${Qt5_FOUND})
++
++  # Both OpenCV 4 and 5 are supported. A single find_package call without
++  # version is used, so that CMAKE_REQUIRE_FIND_PACKAGE_OpenCV can be used
++  # to make the configuration fail if OpenCV is not found.
++  find_package(OpenCV QUIET)
++  if(OpenCV_FOUND AND OpenCV_VERSION VERSION_LESS 4)
++    message(WARNING "OpenCV ${OpenCV_VERSION} found, but OpenCV >= 4 is required. OpenCV-based GUIs will not be compiled.")
++    set(OpenCV_FOUND FALSE)
++  endif()
++  set(YARP_HAS_OpenCV FALSE)
++  if(OpenCV_FOUND AND TARGET YARP::YARP_cv)
++    set(YARP_HAS_OpenCV TRUE)
++  endif()
++
++  find_package(Graphviz QUIET)
++
++  set(YARP_COMPILE_EXECUTABLES ON)
++
++  cmake_dependent_option(YARP_COMPILE_yarpframegrabbergui "Do you want to compile yarpframegrabbergui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpview "Do you want to compile yarpview?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpmanager "Do you want to compile yarpmanager?" ON
++    "YARP_HAS_Qt5;TARGET YARP::YARP_manager;TARGET YARP::YARP_profiler" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarplogger "Do you want to compile yarplogger?" ON
++    "YARP_HAS_Qt5;TARGET YARP::YARP_logger" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpscope "Do you want to compile yarpscope?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpdataplayer "Do you want to compile yarpdataplayer?" ON
++    "YARP_HAS_Qt5;TARGET YARP::YARP_dataplayer" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpmotorgui "Do you want to compile yarpmotorgui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpbatterygui "Do you want to compile yarpbatterygui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpaudiocontrolgui "Do you want to compile yarpaudiocontrolgui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpmobilebasegui "Do you want to compile yarpmobilebasegui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpllmgui "Do you want to compile yarpllmgui?" ON
++    "YARP_HAS_Qt5" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpviz "Do you want to compile yarpviz?" ON
++    "YARP_HAS_Qt5;Graphviz_FOUND;TARGET YARP::YARP_profiler" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarplaserscannergui "Do you want to compile yarplaserscannergui?" ON
++    "OpenCV_FOUND" OFF)
++  cmake_dependent_option(YARP_COMPILE_yarpopencvdisplay "Do you want to compile yarpopencvdisplay?" ON
++    "OpenCV_FOUND" OFF)
++
++  # Bundled dependencies, built as private static libraries as in the main
++  # YARP build
++  set(CREATE_SHARED_LIBS TRUE)
++  if(YARP_COMPILE_yarpscope)
++    add_subdirectory("${YARP_SOURCE_DIR}/extern/qcustomplot" "${CMAKE_CURRENT_BINARY_DIR}/extern/qcustomplot")
++  endif()
++  if(YARP_COMPILE_yarpviz)
++    add_subdirectory("${YARP_SOURCE_DIR}/extern/qgv" "${CMAKE_CURRENT_BINARY_DIR}/extern/qgv")
++  endif()
++  if(MSVC)
++    set(dirent_INCLUDE_DIRS "${YARP_SOURCE_DIR}/extern/dirent/dirent/include")
++  endif()
++
++  foreach(_gui IN ITEMS yarpframegrabbergui yarpview yarpscope yarpmanager yarplogger yarpdataplayer
++                        yarpmotorgui yarpbatterygui yarpmobilebasegui yarpviz
++                        yarpaudiocontrolgui yarpllmgui yarplaserscannergui
++                        yarpopencvdisplay)
++    message(STATUS "YARP_COMPILE_${_gui}: ${YARP_COMPILE_${_gui}}")
++  endforeach()
++endif()
++
+ if(YARP_COMPILE_EXECUTABLES)
+     # Qt5 GUIs
+     add_subdirectory(yarpframegrabbergui)
