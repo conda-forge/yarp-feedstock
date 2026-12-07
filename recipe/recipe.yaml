@@ -19,11 +19,13 @@ source:
       - ffmpeg9.patch
       # Fix Python bindings generation with SWIG 4.5
       - swig45.patch
+      # Fix yarpRerun build with librerun_sdk >= 0.45, from https://github.com/gbionics/yarp/pull/6
+      - rerun045.patch
       # Skip as it is problematic in cross-compilation
       - skip_yarp_generate_device_param_parser_tests.patch
 
 build:
-  number: 10
+  number: 11
 
 outputs:
   - package:
@@ -42,6 +44,8 @@ outputs:
         - cmake
         - pkgconf
         - ninja
+        # Workaround for https://github.com/conda-forge/graalpy-feedstock/issues/13
+        - python >=3.11
         - multisheller
         - ycm-cmake-modules
         - if: not win

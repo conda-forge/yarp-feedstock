@@ -1,0 +1,23 @@
+# Local (non-bot) migration: always build also against the latest OpenCV 4,
+# on top of whatever OpenCV version the global pinning and the upstream
+# libopencv migrations select (e.g. 5.1.0, 5.2.0, ...). This keeps OpenCV 4
+# builds available for downstream packages such as icub-main.
+#
+# - use_local: "true" stops conda-smithy from deleting this file, since it
+#   does not exist in conda-forge-pinning.
+# - operation: key_add appends the version instead of replacing the key,
+#   and it is a no-op if the version is already there.
+# - migrator_ts is set far in the future, so this file is applied after
+#   all upstream migrations (migrations are applied sorted by migrator_ts).
+#
+# To move to a newer OpenCV 4.x, update the version below and re-render.
+# To drop OpenCV 4 builds, delete this file and re-render.
+__migrator:
+  kind: version
+  use_local: "true"
+  operation: key_add
+  primary_key: libopencv
+  migration_number: 1
+libopencv:
+- 4.13.0
+migrator_ts: 4102444800
