@@ -45,6 +45,8 @@ outputs:
         - cmake
         - pkgconf
         - ninja
+        # Workaround for https://github.com/conda-forge/graalpy-feedstock/issues/13
+        - python >=3.11
         - multisheller
         - ycm-cmake-modules
         - if: not win
