@@ -23,9 +23,11 @@ source:
       - rerun045.patch
       # Skip as it is problematic in cross-compilation
       - skip_yarp_generate_device_param_parser_tests.patch
+      # Permit to build src/guis as a standalone CMake project, used by the yarp-gui output
+      - standalone_guis.patch
 
 build:
-  number: 11
+  number: 12
 
 outputs:
   - package:
@@ -76,7 +78,6 @@ outputs:
             - libedit
         - libopencv
         - portaudio
-        - qt-main
         - ffmpeg
       run:
         - ycm-cmake-modules
@@ -178,12 +179,77 @@ outputs:
               - test -f ${PREFIX}/bin/yarpRerun
 
   - package:
+      name: yarp-gui
+    build:
+      script:
+        - if: unix
+          then: build_gui.sh
+        - if: win
+          then: bld_gui.bat
+    requirements:
+      build:
+        - ${{ compiler('c') }}
+        - ${{ stdlib('c') }}
+        - ${{ compiler('cxx') }}
+        - cmake
+        - ninja
+        - pkgconf
+        - ycm-cmake-modules
+      host:
+        - ${{ pin_subpackage(namecxx, exact=true) }}
+        - ycm-cmake-modules
+        - qt-main
+        - libopencv
+        - graphviz
+        - if: linux
+          then:
+            - libgl-devel
+      run:
+        - ${{ pin_subpackage(namecxx, exact=true) }}
+    tests:
+      - script:
+          - if: unix
+            then:
+              - test -f ${PREFIX}/bin/yarpview
+              - test -f ${PREFIX}/bin/yarpscope
+              - test -f ${PREFIX}/bin/yarpmanager
+              - test -f ${PREFIX}/bin/yarplogger
+              - test -f ${PREFIX}/bin/yarpdataplayer
+              - test -f ${PREFIX}/bin/yarpmotorgui
+              - test -f ${PREFIX}/bin/yarpbatterygui
+              - test -f ${PREFIX}/bin/yarpmobilebasegui
+              - test -f ${PREFIX}/bin/yarpaudiocontrolgui
+              - test -f ${PREFIX}/bin/yarpllmgui
+              - test -f ${PREFIX}/bin/yarplaserscannergui
+              - test -f ${PREFIX}/bin/yarpopencvdisplay
+              - test -f ${PREFIX}/bin/yarpviz
+              - test -f ${PREFIX}/lib/qt5/qml/robotology/yarp/view/qmldir
+              - test -f ${PREFIX}/lib/qt5/qml/robotology/yarp/scope/qmldir
+            else:
+              - if not exist %PREFIX%\\Library\\bin\\yarpview.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpscope.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpmanager.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarplogger.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpdataplayer.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpmotorgui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpbatterygui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpmobilebasegui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpaudiocontrolgui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpllmgui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarplaserscannergui.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpopencvdisplay.exe exit 1
+              - if not exist %PREFIX%\\Library\\bin\\yarpviz.exe exit 1
+              - if not exist %PREFIX%\\Library\\lib\\qt5\\qml\\robotology\\yarp\\view\\qmldir exit 1
+              - if not exist %PREFIX%\\Library\\lib\\qt5\\qml\\robotology\\yarp\\scope\\qmldir exit 1
+
+  - package:
       name: ${{ name }}
     requirements:
       run:
         - ${{ pin_subpackage(namecxx, exact=true) }}
         - ${{ pin_subpackage(namepython, upper_bound='x.x.x') }}
         - ${{ pin_subpackage('yarp-rerun', upper_bound='x.x.x') }}
+        - ${{ pin_subpackage('yarp-gui', upper_bound='x.x.x') }}
       run_exports:
         - ${{ pin_subpackage(namecxx, upper_bound='x.x.x') }}
     tests:
