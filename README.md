@@ -63,6 +63,7 @@ Current release info
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libyarp-green.svg)](https://anaconda.org/conda-forge/libyarp) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libyarp.svg)](https://anaconda.org/conda-forge/libyarp) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libyarp.svg)](https://anaconda.org/conda-forge/libyarp) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libyarp.svg)](https://anaconda.org/conda-forge/libyarp) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-yarp-green.svg)](https://anaconda.org/conda-forge/yarp) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/yarp.svg)](https://anaconda.org/conda-forge/yarp) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/yarp.svg)](https://anaconda.org/conda-forge/yarp) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/yarp.svg)](https://anaconda.org/conda-forge/yarp) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-yarp--cxx-green.svg)](https://anaconda.org/conda-forge/yarp-cxx) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/yarp-cxx.svg)](https://anaconda.org/conda-forge/yarp-cxx) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/yarp-cxx.svg)](https://anaconda.org/conda-forge/yarp-cxx) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/yarp-cxx.svg)](https://anaconda.org/conda-forge/yarp-cxx) |
+| [![Conda Recipe](https://img.shields.io/badge/recipe-yarp--gui-green.svg)](https://anaconda.org/conda-forge/yarp-gui) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/yarp-gui.svg)](https://anaconda.org/conda-forge/yarp-gui) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/yarp-gui.svg)](https://anaconda.org/conda-forge/yarp-gui) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/yarp-gui.svg)](https://anaconda.org/conda-forge/yarp-gui) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-yarp--python-green.svg)](https://anaconda.org/conda-forge/yarp-python) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/yarp-python.svg)](https://anaconda.org/conda-forge/yarp-python) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/yarp-python.svg)](https://anaconda.org/conda-forge/yarp-python) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/yarp-python.svg)](https://anaconda.org/conda-forge/yarp-python) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-yarp--rerun-green.svg)](https://anaconda.org/conda-forge/yarp-rerun) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/yarp-rerun.svg)](https://anaconda.org/conda-forge/yarp-rerun) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/yarp-rerun.svg)](https://anaconda.org/conda-forge/yarp-rerun) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/yarp-rerun.svg)](https://anaconda.org/conda-forge/yarp-rerun) |
 
@@ -83,7 +84,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install libyarp yarp yarp-cxx yarp-python yarp-rerun
+conda install libyarp yarp yarp-cxx yarp-gui yarp-python yarp-rerun
 ```
 
 </details>
@@ -92,7 +93,7 @@ conda install libyarp yarp yarp-cxx yarp-python yarp-rerun
 <summary>With mamba</summary>
 
 ```
-mamba install libyarp yarp yarp-cxx yarp-python yarp-rerun
+mamba install libyarp yarp yarp-cxx yarp-gui yarp-python yarp-rerun
 ```
 
 </details>
@@ -102,9 +103,9 @@ mamba install libyarp yarp yarp-cxx yarp-python yarp-rerun
 
 ```
 # for adding to your local project
-pixi add libyarp yarp yarp-cxx yarp-python yarp-rerun
+pixi add libyarp yarp yarp-cxx yarp-gui yarp-python yarp-rerun
 # for installing globally
-pixi global install libyarp yarp yarp-cxx yarp-python yarp-rerun
+pixi global install libyarp yarp yarp-cxx yarp-gui yarp-python yarp-rerun
 ```
 
 </details>

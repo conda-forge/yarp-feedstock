@@ -16,6 +16,8 @@ cxx_compiler_version:
 - '2022'
 ffmpeg:
 - '9'
+graphviz:
+- '14'
 libjpeg_turbo:
 - '3'
 libopencv:

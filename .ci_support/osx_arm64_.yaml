@@ -20,6 +20,8 @@ cxx_compiler_version:
 - '22'
 ffmpeg:
 - '9'
+graphviz:
+- '14'
 libedit:
 - '3.1'
 libjpeg_turbo:
