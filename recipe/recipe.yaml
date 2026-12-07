@@ -22,6 +22,8 @@ source:
       # Fix RPC monitor test thread linking and rerun joint state type:
       # https://github.com/robotology/yarp/pull/3424
       - 3424.patch
+      # Fix yarpRerun build with librerun_sdk >= 0.45, from https://github.com/gbionics/yarp/pull/6
+      - rerun045.patch
 
 build:
   number: 2
