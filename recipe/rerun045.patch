@@ -1,23 +1,55 @@
+From 2ad71933fd2e2737d0e2d634814a4da574d947ac Mon Sep 17 00:00:00 2001
+From: Silvio Traversaro <silvio@traversaro.it>
+Date: Mon, 7 Dec 2026 11:20:06 +0100
+Subject: [PATCH] yarpRerun: support rerun_sdk 0.45
+
+rerun 0.45 removed the deprecated RecordingStream::set_time_seconds
+method and the rerun::datatypes namespace alias (renamed to
+rerun::encodings in 0.37). When building against rerun >= 0.45, use
+set_time_timestamp_secs_since_epoch and rerun::ColorModel instead,
+while keeping the previous code for older rerun versions.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/commands/yarpRerun/yarpRerun.cpp | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/src/commands/yarpRerun/yarpRerun.cpp b/src/commands/yarpRerun/yarpRerun.cpp
+index 3f75573..daf40a0 100644
 --- a/src/commands/yarpRerun/yarpRerun.cpp
 +++ b/src/commands/yarpRerun/yarpRerun.cpp
-@@ -158,9 +158,9 @@
+@@ -157,10 +157,13 @@ bool RerunLogger::updateModule()
+ 
          yarp::os::Stamp envelope;
          bool env_ok = m_port.getEnvelope(envelope);
-         if (env_ok)
+-        if (env_ok)
 -            {m_rec->set_time_seconds("time", envelope.getTime());}
-+            {m_rec->set_time_timestamp_secs_since_epoch("time", envelope.getTime());}
-         else
+-        else
 -            {m_rec->set_time_seconds("time", yarp::os::Time::now());}
-+            {m_rec->set_time_timestamp_secs_since_epoch("time", yarp::os::Time::now());}
++        const double time_secs = env_ok ? envelope.getTime() : yarp::os::Time::now();
++#if RERUN_VERSION_GE(0, 45, 0)
++        // set_time_seconds was deprecated in rerun 0.23 and removed in rerun 0.45
++        m_rec->set_time_timestamp_secs_since_epoch("time", time_secs);
++#else
++        m_rec->set_time_seconds("time", time_secs);
++#endif
  
          if (m_datatype == "SensorStreamingData")
          {
-@@ -213,7 +213,7 @@
+@@ -213,7 +216,13 @@ bool  RerunLogger::process_RGBImage (const Bottle* pbot)
          m_rec->log("camera", rerun::Image(
              img.getRawImage(),
              rerun::WidthHeight(img.width(), img.height()),
--            rerun::datatypes::ColorModel::RGB
++#if RERUN_VERSION_GE(0, 45, 0)
++            // rerun::datatypes was renamed to rerun::encodings in rerun 0.37,
++            // and the deprecated alias was removed in rerun 0.45
 +            rerun::ColorModel::RGB
++#else
+             rerun::datatypes::ColorModel::RGB
++#endif
          ));
          return true;
      }
+-- 
+2.56.1.windows.1
+

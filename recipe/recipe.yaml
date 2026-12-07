@@ -19,7 +19,7 @@ source:
       - ffmpeg9.patch
       # Fix Python bindings generation with SWIG 4.5
       - swig45.patch
-      # Fix yarpRerun build with librerun_sdk >= 0.45 (removed deprecated set_time_seconds and rerun::datatypes)
+      # Fix yarpRerun build with librerun_sdk >= 0.45, from https://github.com/gbionics/yarp/pull/6
       - rerun045.patch
       # Skip as it is problematic in cross-compilation
       - skip_yarp_generate_device_param_parser_tests.patch
