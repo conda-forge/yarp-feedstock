@@ -22,6 +22,8 @@ docker_image:
 - quay.io/condaforge/linux-anvil-x86_64:alma10
 ffmpeg:
 - '9'
+graphviz:
+- '14'
 libedit:
 - '3.1'
 libjpeg_turbo:
