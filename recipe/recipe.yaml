@@ -2,7 +2,7 @@ context:
   name: "yarp"
   namecxx: "libyarp"
   namepython: "yarp-python"
-  version: "4.0.2"
+  version: "4.1.0"
 
 recipe:
   name: ${{ name }}
@@ -10,7 +10,7 @@ recipe:
 
 source:
   - url: https://github.com/robotology/yarp/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: 3f61738bcf1062ee6858a4a5cc58bb37fea0979b25067e218243867a980a80c4
+    sha256: 2a484c75ace3184f166293dd4460ef3d76d577fd031159652e6083a9c455e3b1
     patches:
       - 2983.patch
       # Backport FFmpeg 9 support
@@ -26,7 +26,7 @@ source:
       - rerun045.patch
 
 build:
-  number: 2
+  number: 0
 
 outputs:
   - package:
