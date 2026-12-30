@@ -25,7 +25,7 @@ source:
       - skip_yarp_generate_device_param_parser_tests.patch
 
 build:
-  number: 11
+  number: 12
 
 outputs:
   - package:
